@@ -94,6 +94,8 @@ namespace SoloWG.PoisonRiver
             float slope=Mathf.Lerp(-10f,10f,Mathf.InverseLerp(-75f,75f,x));
             float height=slope*.55f+broad+ridge+mountain;
             if(Mathf.Abs(z)<11f && x<43f) height=Mathf.Lerp(height,0f,.7f);
+            // Cut the approved dry north/south tunnel through the eastern mountain ridge.
+            if(Mathf.Abs(x-53f)<4.15f && Mathf.Abs(z)<22f) height=Mathf.Min(height,1.35f);
             return height;
         }
         void BuildTerrain()
@@ -239,8 +241,8 @@ namespace SoloWG.PoisonRiver
                 var cm=Matrix4x4.TRS(new Vector3(x,y+4.4f*scale,z),Quaternion.identity,new Vector3(3.1f*scale,4.1f*scale,3.1f*scale));
                 crownCombine.Add(new CombineInstance{mesh=crownMesh,transform=cm});
             }
-            var trunks=new Mesh();trunks.CombineMeshes(trunkCombine.ToArray());var tg=new GameObject("Instanced woodland trunks");tg.transform.SetParent(world,false);tg.AddComponent<MeshFilter>().sharedMesh=trunks;tg.AddComponent<MeshRenderer>().sharedMaterial=barkMat;
-            var crowns=new Mesh();crowns.CombineMeshes(crownCombine.ToArray());var cg=new GameObject("Mixed spruce birch aspen autumn canopy");cg.transform.SetParent(world,false);cg.AddComponent<MeshFilter>().sharedMesh=crowns;cg.AddComponent<MeshRenderer>().sharedMaterial=leafMat;
+            var trunks=new Mesh();trunks.indexFormat=IndexFormat.UInt32;trunks.CombineMeshes(trunkCombine.ToArray());var tg=new GameObject("Instanced woodland trunks");tg.transform.SetParent(world,false);tg.AddComponent<MeshFilter>().sharedMesh=trunks;tg.AddComponent<MeshRenderer>().sharedMaterial=barkMat;
+            var crowns=new Mesh();crowns.indexFormat=IndexFormat.UInt32;crowns.CombineMeshes(crownCombine.ToArray());var cg=new GameObject("Mixed spruce birch aspen autumn canopy");cg.transform.SetParent(world,false);cg.AddComponent<MeshFilter>().sharedMesh=crowns;cg.AddComponent<MeshRenderer>().sharedMaterial=leafMat;
         }
         void BuildLighting()
         {
